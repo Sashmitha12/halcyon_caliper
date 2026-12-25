@@ -1437,6 +1437,9 @@
       state.hintPeek = !state.hintPeek;
       dom.btnHintPeek.classList.toggle('active', state.hintPeek);
       updateHud();
+    } else if (code === 'KeyR' && !e.repeat) {
+      audio.uiClick();
+      startPhase(state.phaseIdx);
     } else if (code === 'ArrowUp' || code === 'KeyW') {
       if (!e.repeat) nudgeJaw(0.05);
     } else if (code === 'ArrowDown' || code === 'KeyS') {
