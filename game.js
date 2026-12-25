@@ -2711,6 +2711,39 @@
         ctx.fillRect(-300, -300, VW + 600, VH + 600);
         ctx.restore();
       }
+
+      // Bioluminescent plankton motes & Act III thermal vent glow
+      ctx.save();
+      const moteColor = state.phase.theme === 'abyss' ? '#c8a6ff' : state.phase.theme === 'moon' ? '#92d8ff' : '#96fff0';
+      ctx.fillStyle = moteColor;
+      for (let i = 0; i < 18; i++) {
+        const mx = ((i * 97 + state.globalTime * (12 + (i % 4) * 5)) % (VW + 80)) - 40;
+        const my = 110 + ((i * 61) % 440) + Math.sin(state.globalTime * 1.3 + i) * 14;
+        ctx.globalAlpha = 0.14 + 0.14 * Math.sin(state.globalTime * 2.4 + i * 1.7);
+        ctx.beginPath();
+        ctx.arc(mx, my, 1.8 + (i % 3) * 0.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (state.phase.level === 3) {
+        const vg = ctx.createRadialGradient(VW * 0.5, 620, 10, VW * 0.5, 620, 320);
+        vg.addColorStop(0, 'rgba(167, 139, 250, 0.22)');
+        vg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = vg;
+        ctx.fillRect(VW * 0.5 - 320, 300, 640, 360);
+      }
+      ctx.restore();
+
+      // Depth readout badge on canvas corner
+      ctx.save();
+      const depthLabel = state.phase.actLabel.includes('DEPTH')
+        ? state.phase.actLabel.split('·')[1].trim()
+        : `L${state.phase.level}`;
+      ctx.font = '700 11px ui-monospace, Consolas, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = 'rgba(158, 224, 244, 0.62)';
+      ctx.fillText(`DEPTH ${depthLabel.replace('DEPTH ', '')}`, LAYOUT.benchX + 12, LAYOUT.benchY + 5);
+      ctx.restore();
     } else {
       // Animated explorer diver & floating demo caliper backdrop on menus
       drawDiverExplorer(180, 340);
