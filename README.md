@@ -73,3 +73,15 @@ HALCYON_CALIPER/
 ```
 
 No backend, no paid APIs, and zero external dependencies — open `index.html` directly or deploy via GitHub Pages.
+
+## Docs & Verification
+
+- [20-Phase Reference Table](docs/PHASES.md)
+- [Mechanics & Physics Reference](docs/MECHANICS.md)
+- [GitHub Pages Deployment Guide](docs/DEPLOYMENT.md)
+- [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [MIT License](LICENSE)
+
+```bash
+npm run check   # JS syntax check
+npm test        # Validates all 20 phases, DOM IDs, CSS braces, and assets
+```
