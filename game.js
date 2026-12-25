@@ -997,6 +997,7 @@
     state.timeLeft = phase.timeLimit;
     state.timeElapsed = 0;
     state.score = 0;
+    state.streak = 0;
     state.lives = phase.lives;
     state.maxLives = phase.lives;
     state.correct = 0;
@@ -1098,6 +1099,11 @@
     }
 
     dom.hudScore.textContent = state.score.toLocaleString();
+    if (dom.hudCombo) {
+      const mult = (1 + Math.min(0.5, Math.max(0, state.streak - 1) * 0.1)).toFixed(1);
+      dom.hudCombo.textContent = state.streak >= 2 ? `×${mult}` : '×1';
+      dom.hudComboPill.classList.toggle('hot', state.streak >= 3);
+    }
     dom.hudTimer.textContent = fmtTime(state.timeLeft);
     dom.hudTimerPill.classList.toggle('urgent', state.timeLeft <= 15);
 
@@ -1133,8 +1139,14 @@
       state.jawVel = 0;
       state.jawLockPulse = 1.0;
       state.correct++;
+      state.streak++;
+      if (state.streak > save.bestStreak) {
+        save.bestStreak = state.streak;
+        persistSave();
+      }
       const precisionBonus = Math.round((1 - absDiff / Math.max(0.01, state.part.tolerance)) * 60);
-      const pts = 100 + precisionBonus;
+      const streakMult = 1 + Math.min(0.5, Math.max(0, state.streak - 1) * 0.1);
+      const pts = Math.round((100 + precisionBonus) * streakMult);
       state.score += pts;
       state.diverMood = 'ok';
       state.diverMoodTimer = 1.2;
@@ -1143,11 +1155,12 @@
       spawnBurst(jawX, 325, '#42f0ab', 22, 180);
       addPopup(jawX, 280, `LOCKED! ${fmtMm(measured)} mm  +${pts}`, '#5dffbf', 20);
       showToast(`Exact match (±${absDiff.toFixed(2)} mm)! Now sort into the right box (1–${state.phase.cats.length} / ENTER).`, 'ok', 2.8);
-      audio.lockOk();
+      audio.lockOk(state.streak);
       updateDockBins();
       updateHud();
     } else {
       state.incorrect++;
+      state.streak = 0;
       state.lives--;
       state.jawFailPulse = 1.0;
       state.shake = 10;
@@ -1200,8 +1213,14 @@
 
     if (isCorrect) {
       state.correct++;
+      state.streak++;
+      if (state.streak > save.bestStreak) {
+        save.bestStreak = state.streak;
+        persistSave();
+      }
       const timeBonus = Math.round(state.timeLeft * 0.4);
-      const pts = 120 + timeBonus;
+      const streakMult = 1 + Math.min(0.5, Math.max(0, state.streak - 1) * 0.1);
+      const pts = Math.round((120 + timeBonus) * streakMult);
       state.score += pts;
       state.diverMood = 'ok';
       state.diverMoodTimer = 1.1;
@@ -1225,6 +1244,7 @@
       updateHud();
     } else {
       state.incorrect++;
+      state.streak = 0;
       state.lives--;
       state.shake = 12;
       state.diverMood = 'bad';
