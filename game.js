@@ -440,6 +440,8 @@
     hudPartWidth: document.getElementById('hudPartWidth'),
     hudTolerance: document.getElementById('hudTolerance'),
     hudScore: document.getElementById('hudScore'),
+    hudComboPill: document.getElementById('hudComboPill'),
+    hudCombo: document.getElementById('hudCombo'),
     hudTimerPill: document.getElementById('hudTimerPill'),
     hudTimer: document.getElementById('hudTimer'),
     hudLives: document.getElementById('hudLives'),
@@ -472,6 +474,7 @@
     btnMenuSound: document.getElementById('btnMenuSound'),
     btnPauseSound: document.getElementById('btnPauseSound'),
     phaseGrid: document.getElementById('phaseGrid'),
+    phaseFilters: document.getElementById('phaseFilters'),
     statusLevel1: document.getElementById('statusLevel1'),
     statusLevel2: document.getElementById('statusLevel2'),
     statusAct3: document.getElementById('statusAct3'),
@@ -517,6 +520,7 @@
   let save = {
     unlockedPhase: 1,
     bestScore: 0,
+    bestStreak: 0,
     cleared: {},
     soundOn: true,
     previewUnlockAll: false
@@ -551,6 +555,8 @@
     timeLeft: 120,
     timeElapsed: 0,
     score: 0,
+    streak: 0,
+    phaseFilter: 'all',
     lives: 5,
     maxLives: 5,
     correct: 0,
