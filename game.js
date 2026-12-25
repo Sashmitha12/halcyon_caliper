@@ -374,10 +374,11 @@
     }
 
     uiClick() { this.tone(540, 0.06, 'sine', 0.14, 720); }
-    lockOk() {
-      this.tone(587.3, 0.16, 'sine', 0.22);
-      this.tone(880, 0.26, 'triangle', 0.2, null, 0.06);
-      this.tone(1174.6, 0.34, 'sine', 0.16, null, 0.12);
+    lockOk(streak = 1) {
+      const lift = Math.min(1.35, 1 + (Math.max(1, streak) - 1) * 0.06);
+      this.tone(587.3 * lift, 0.16, 'sine', 0.22);
+      this.tone(880 * lift, 0.26, 'triangle', 0.2, null, 0.06);
+      this.tone(1174.6 * lift, 0.34, 'sine', 0.16, null, 0.12);
     }
     lockFail() {
       this.tone(190, 0.2, 'sawtooth', 0.14, 120);
