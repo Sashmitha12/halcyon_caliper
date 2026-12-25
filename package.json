@@ -1,0 +1,16 @@
+{
+  "name": "halcyon-caliper",
+  "version": "1.1.0",
+  "description": "TIDEPOOL-EDDY CALIPER — 20-phase underwater mechanical puzzle game built with HTML5 Canvas, CSS3, and Vanilla JS.",
+  "scripts": {
+    "check": "node --check game.js",
+    "test": "node tests/validate.js",
+    "start": "node -e \"const http=require('http'),fs=require('fs'),path=require('path');const m={'.html':'text/html','.css':'text/css','.js':'application/javascript','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};http.createServer((q,r)=>{const p=q.url.split('?')[0];const f=path.join(process.cwd(),p==='/'?'index.html':p);fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end('Not found');return;}r.writeHead(200,{'Content-Type':m[path.extname(f)]||'application/octet-stream'});r.end(d);});}).listen(8765,()=>console.log('http://127.0.0.1:8765'));\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Sashmitha12/halcyon_caliper.git"
+  },
+  "author": "Sashmitha12",
+  "license": "MIT"
+}
