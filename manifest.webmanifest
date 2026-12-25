@@ -1,0 +1,18 @@
+{
+  "name": "TIDEPOOL-EDDY CALIPER",
+  "short_name": "Tidepool Caliper",
+  "description": "A 20-phase underwater mechanical puzzle game with a working vernier caliper, friction rooms, and moon-tide eddies.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#021220",
+  "theme_color": "#062b46",
+  "icons": [
+    {
+      "src": "assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
