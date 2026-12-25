@@ -857,7 +857,10 @@
     dom.btnUnlockAll.textContent = save.previewUnlockAll ? 'Lock Normal Mode' : 'Unlock Preview';
 
     dom.phaseGrid.innerHTML = '';
-    PHASES.forEach((p) => {
+    const filtered = state.phaseFilter === 'all'
+      ? PHASES
+      : PHASES.filter((p) => String(p.level) === state.phaseFilter);
+    filtered.forEach((p) => {
       const unlocked = isPhaseUnlocked(p.id);
       const rec = save.cleared[p.id];
       const tile = document.createElement('button');
@@ -1576,6 +1579,21 @@
     persistSave();
     renderLevelSelect();
   });
+
+  if (dom.phaseFilters) {
+    dom.phaseFilters.querySelectorAll('.filter-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        audio.init(); audio.uiClick();
+        state.phaseFilter = tab.dataset.filter || 'all';
+        dom.phaseFilters.querySelectorAll('.filter-tab').forEach((el) => {
+          const active = el === tab;
+          el.classList.toggle('active', active);
+          el.setAttribute('aria-selected', String(active));
+        });
+        renderLevelSelect();
+      });
+    });
+  }
 
   document.querySelectorAll('[data-nav]').forEach((btn) => {
     btn.addEventListener('click', () => {
