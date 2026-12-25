@@ -40,6 +40,7 @@ Measure incoming mechanical parts (`gear`, `shaft`, `gasket`, `turbine`, `flange
 | `TAB` | Cycle selected sorting container |
 | `H` | Toggle hint / spec peek |
 | `ESC` / `P` | Pause / Resume |
+| `R` | Quick-restart current phase |
 | `M` | Sound ON / OFF |
 | **Mouse Drag** | Click & drag movable cyan jaw (Node B) directly on canvas |
 | **Mouse Click** | Click any sorting container on canvas |
