@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420">
+  <defs>
+    <linearGradient id="ocean" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d5b7a"/>
+      <stop offset="45%" stop-color="#062e4d"/>
+      <stop offset="100%" stop-color="#031224"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="35%" r="50%">
+      <stop offset="0%" stop-color="#3cf0f0" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#3cf0f0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffecb3"/>
+      <stop offset="50%" stop-color="#f0b24d"/>
+      <stop offset="100%" stop-color="#9e5e15"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="420" fill="url(#ocean)"/>
+  <ellipse cx="400" cy="140" rx="340" ry="180" fill="url(#glow)"/>
+  <g fill="rgba(160,248,255,0.08)">
+    <polygon points="120,0 240,0 180,420 20,420"/>
+    <polygon points="340,0 460,0 520,420 290,420"/>
+    <polygon points="580,0 700,0 760,420 550,420"/>
+  </g>
+  <!-- Title -->
+  <text x="400" y="96" text-anchor="middle" fill="#e8fdff" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="44" letter-spacing="4">TIDEPOOL-EDDY CALIPER</text>
+  <text x="400" y="130" text-anchor="middle" fill="#7ff2e8" font-family="Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" letter-spacing="6">HALCYON COVENANT · 20-PHASE UNDERWATER PUZZLE</text>
+  <!-- Stylized Vernier Rig -->
+  <rect x="170" y="190" width="460" height="32" rx="6" fill="#d9eef5" stroke="#08304d" stroke-width="3"/>
+  <path d="M185 190h40v96l-24-20v-44h-16z" fill="url(#gold)" stroke="#08304d" stroke-width="3"/>
+  <path d="M405 170h74v116l-34-20v-44h-40z" fill="#2ee8f5" opacity="0.92" stroke="#08304d" stroke-width="3"/>
+  <rect x="420" y="194" width="46" height="24" rx="4" fill="#032136"/>
+  <text x="443" y="211" text-anchor="middle" fill="#6effe2" font-family="monospace" font-weight="700" font-size="13">18.40</text>
+  <line x1="225" y1="252" x2="445" y2="252" stroke="#7affdc" stroke-width="3" stroke-dasharray="8 6"/>
+  <circle cx="225" cy="252" r="6" fill="#7affdc"/>
+  <circle cx="445" cy="252" r="6" fill="#7affdc"/>
+  <!-- Gear part -->
+  <circle cx="335" cy="252" r="30" fill="#e6a94b" opacity="0.3" stroke="#ffdf8e" stroke-width="3"/>
+  <circle cx="335" cy="252" r="10" fill="#062e4d"/>
+  <!-- Bubbles -->
+  <g fill="none" stroke="#99f7ff" stroke-width="2" opacity="0.6">
+    <circle cx="110" cy="260" r="10"/>
+    <circle cx="130" cy="180" r="6"/>
+    <circle cx="690" cy="220" r="12"/>
+    <circle cx="660" cy="300" r="7"/>
+    <circle cx="710" cy="130" r="5"/>
+  </g>
+  <!-- Bottom bar -->
+  <text x="400" y="365" text-anchor="middle" fill="#b7e9ff" font-family="Segoe UI, Arial, sans-serif" font-size="15" letter-spacing="2">HIGH-FRICTION · ZERO-FRICTION · MOON-TIDE EDDIES · HTML5 CANVAS</text>
+</svg>

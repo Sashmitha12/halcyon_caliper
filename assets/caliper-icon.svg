@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 48" fill="none">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="0" x2="120" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#c9e8f5"/>
+      <stop offset="50%" stop-color="#eefbff"/>
+      <stop offset="100%" stop-color="#7fd8ea"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="0" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffe7aa"/>
+      <stop offset="50%" stop-color="#e3a84a"/>
+      <stop offset="100%" stop-color="#8b5314"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="13" width="108" height="10" rx="2" fill="url(#beam)" stroke="#08304d" stroke-width="1.5"/>
+  <path d="M10 13H22V42L14 35V23H10V13Z" fill="url(#brass)" stroke="#08304d" stroke-width="1.5"/>
+  <path d="M56 7H74V42L66 35V23H56V7Z" fill="#2ee8f5" fill-opacity="0.92" stroke="#08304d" stroke-width="1.5"/>
+  <rect x="60" y="14" width="10" height="7" rx="1" fill="#042437"/>
+  <line x1="22" y1="33" x2="66" y2="33" stroke="#7affdc" stroke-width="2" stroke-dasharray="4 3"/>
+  <circle cx="22" cy="33" r="3" fill="#7affdc"/>
+  <circle cx="66" cy="33" r="3" fill="#7affdc"/>
+  <g stroke="#08304d" stroke-width="1.4">
+    <line x1="28" y1="13" x2="28" y2="18"/>
+    <line x1="34" y1="13" x2="34" y2="16.5"/>
+    <line x1="40" y1="13" x2="40" y2="18"/>
+    <line x1="46" y1="13" x2="46" y2="16.5"/>
+    <line x1="52" y1="13" x2="52" y2="18"/>
+    <line x1="80" y1="13" x2="80" y2="18"/>
+    <line x1="86" y1="13" x2="86" y2="16.5"/>
+    <line x1="92" y1="13" x2="92" y2="18"/>
+    <line x1="98" y1="13" x2="98" y2="16.5"/>
+    <line x1="104" y1="13" x2="104" y2="18"/>
+  </g>
+</svg>

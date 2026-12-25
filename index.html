@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="TIDEPOOL-EDDY CALIPER — A 20-phase underwater mechanical puzzle adventure featuring a working vernier caliper, friction rooms, and moon-tide eddies." />
+  <title>TIDEPOOL-EDDY CALIPER</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <canvas id="gameCanvas" aria-label="Tidepool-Eddy Caliper underwater game canvas"></canvas>
+
+    <!-- GAMEPLAY HUD -->
+    <header id="hud" class="hud hidden" aria-live="polite">
+      <div class="hud-top">
+        <div class="hud-group hud-left">
+          <div class="hud-pill hud-level">
+            <span class="hud-label">PHASE</span>
+            <strong id="hudPhase">L1 · P01/20</strong>
+          </div>
+          <div id="hudRoomPill" class="hud-pill hud-room room-calm">
+            <span class="room-dot"></span>
+            <span id="hudRoomState">CALM COVE</span>
+          </div>
+          <div class="hud-pill hud-spec">
+            <span class="hud-label">PART WIDTH</span>
+            <strong id="hudPartWidth">—</strong>
+          </div>
+          <div class="hud-pill hud-tol">
+            <span class="hud-label">TOLERANCE</span>
+            <strong id="hudTolerance">—</strong>
+          </div>
+        </div>
+
+        <div class="hud-group hud-center">
+          <div class="hud-pill hud-score">
+            <span class="hud-label">SCORE</span>
+            <strong id="hudScore">0</strong>
+          </div>
+          <div id="hudTimerPill" class="hud-pill hud-timer">
+            <span class="hud-label">TIMER</span>
+            <strong id="hudTimer">01:30</strong>
+          </div>
+          <div class="hud-pill hud-lives" title="Remaining Lives">
+            <span class="hud-label">LIVES</span>
+            <div id="hudLives" class="lives-row"></div>
+          </div>
+        </div>
+
+        <div class="hud-group hud-right">
+          <div class="hud-pill hud-stats">
+            <span class="stat-ok" title="Correct Measurements">✓ <strong id="hudCorrect">0</strong></span>
+            <span class="stat-sep">/</span>
+            <span class="stat-bad" title="Incorrect Measurements">✕ <strong id="hudIncorrect">0</strong></span>
+            <span class="stat-acc" id="hudAccuracy">100%</span>
+          </div>
+          <button id="btnHintPeek" class="icon-btn" type="button" title="Toggle Hint / Spec Peek (H)" aria-label="Toggle Hint">?</button>
+          <button id="btnHudSound" class="icon-btn" type="button" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+          <button id="btnPause" class="icon-btn" type="button" title="Pause (ESC)" aria-label="Pause Game">⏸</button>
+        </div>
+      </div>
+
+      <div class="hud-progress-wrap">
+        <div class="hud-progress-meta">
+          <span id="hudPhaseTitle">Dawn Calibration</span>
+          <span id="hudPartsLeft">Part 1 / 4</span>
+        </div>
+        <div class="progress-track">
+          <div id="hudProgressFill" class="progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- FLOATING STATUS BANNER (eddy alert / friction shift / beginner tip) -->
+    <div id="toastBanner" class="toast-banner hidden" role="status"></div>
+
+    <!-- BOTTOM CONTROL DOCK (Desktop quick buttons + Mobile touch controls) -->
+    <footer id="controlDock" class="control-dock hidden">
+      <div class="dock-row dock-caliper">
+        <button class="ctrl-btn" data-nudge="-1.0" type="button" aria-label="Decrease jaw by 1 mm">−1.0</button>
+        <button class="ctrl-btn" data-nudge="-0.2" type="button" aria-label="Decrease jaw by 0.2 mm">−0.2</button>
+        <button class="ctrl-btn ctrl-fine" data-nudge="-0.05" type="button" aria-label="Fine decrease jaw by 0.05 mm">FINE −</button>
+        <button id="btnLock" class="ctrl-btn ctrl-lock" type="button">
+          <span class="lock-icon">◎</span>
+          <span id="btnLockLabel">LOCK</span>
+          <kbd>SPACE</kbd>
+        </button>
+        <button class="ctrl-btn ctrl-fine" data-nudge="0.05" type="button" aria-label="Fine increase jaw by 0.05 mm">FINE +</button>
+        <button class="ctrl-btn" data-nudge="0.2" type="button" aria-label="Increase jaw by 0.2 mm">+0.2</button>
+        <button class="ctrl-btn" data-nudge="1.0" type="button" aria-label="Increase jaw by 1 mm">+1.0</button>
+      </div>
+      <div id="dockBins" class="dock-row dock-bins"></div>
+    </footer>
+
+    <!-- MAIN MENU OVERLAY -->
+    <section id="screenMenu" class="overlay screen-menu">
+      <div class="menu-card">
+        <img src="assets/caliper-icon.svg" alt="Vernier Caliper Emblem" class="menu-emblem" />
+        <p class="eyebrow">HALCYON COVENANT · 20-PHASE EXPEDITION</p>
+        <h1 class="game-title">TIDEPOOL-EDDY <span>CALIPER</span></h1>
+        <p class="menu-subtitle">
+          Descend into living ocean coves. Calibrate your bronze-cyan vernier jaws, master shifting friction rooms, and out-time the receding moon-tide eddies.
+        </p>
+
+        <div class="menu-actions">
+          <button id="btnPlay" class="btn btn-primary" type="button">▶ Play Game</button>
+          <button id="btnLevelSelect" class="btn btn-secondary" type="button">◈ Level Selection</button>
+          <button id="btnHowToPlay" class="btn btn-secondary" type="button">? How to Play</button>
+          <button id="btnMenuSound" class="btn btn-ghost" type="button">🔊 Sound: ON</button>
+        </div>
+
+        <div class="menu-footer-stats">
+          <div class="mini-stat">
+            <span class="mini-label">PHASES CLEARED</span>
+            <strong id="menuCleared">0 / 20</strong>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-label">BEST SCORE</span>
+            <strong id="menuBestScore">0</strong>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-label">EXPEDITION</span>
+            <strong>4 COVES · 2 LEVELS + FINALE</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW TO PLAY OVERLAY -->
+    <section id="screenInstructions" class="overlay hidden">
+      <div class="panel panel-wide">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">FIELD MANUAL</p>
+            <h2>How to Play</h2>
+          </div>
+          <button class="btn btn-ghost btn-sm" data-nav="menu" type="button">✕ Close</button>
+        </div>
+
+        <div class="guide-grid">
+          <div class="guide-card">
+            <h3>1. Caliper Measurement</h3>
+            <p>
+              Slide the <strong>Movable Vernier Jaw</strong> (cyan Node B) until it hugs the incoming mechanical part against the <strong>Fixed Jaw</strong> (brass Node A).
+              Read both the <strong>Main Scale</strong>, the <strong>Vernier Scale</strong> coincidence line, and the <strong>Digital LCD</strong> in <code>mm</code>.
+            </p>
+            <div class="example-box">
+              <span>Example Part: <strong>10.00 mm</strong></span>
+              <span>Tolerance: <strong>9.90–10.10 mm</strong></span>
+              <span class="ok-text">✓ Match: <strong>10.00 mm</strong></span>
+            </div>
+          </div>
+
+          <div class="guide-card">
+            <h3>2. Lock &amp; Sort Categories</h3>
+            <p>
+              Press <strong>SPACE</strong> (or tap <strong>LOCK</strong>) to confirm your measurement. Once locked, sort the part into its matching tolerance box based on its actual width (click the crate, press <strong>1–4</strong>, or use <strong>ENTER</strong>).
+            </p>
+            <p class="guide-note">
+              Level 1 requires <strong>≥70%</strong> accuracy to unlock Level 2. Level 2 &amp; Act III require <strong>≥80%</strong> accuracy.
+            </p>
+          </div>
+
+          <div class="guide-card">
+            <h3>3. Room Friction States</h3>
+            <div class="friction-legend">
+              <div><span class="badge badge-high">HIGH-FRICTION</span> Heavy drag, slow parts, controlled caliper movement.</div>
+              <div><span class="badge badge-zero">ZERO-FRICTION</span> Slick gliding parts, ultra-sensitive caliper with coasting.</div>
+            </div>
+          </div>
+
+          <div class="guide-card">
+            <h3>4. Moon-Tide Eddies</h3>
+            <p>
+              Starting in Level 2, glowing spiral <strong>Moon-Tide Eddies</strong> cross the arena. A pulsing dashed corridor warns you before an eddy blocks the sorting route — wait for the clear window before pressing <strong>ENTER</strong>!
+            </p>
+          </div>
+        </div>
+
+        <div class="controls-strip">
+          <div><kbd>←</kbd><kbd>→</kbd> Adjust Jaw</div>
+          <div><kbd>↑</kbd><kbd>↓</kbd> Fine Adjust</div>
+          <div><kbd>SPACE</kbd> Confirm Measurement</div>
+          <div><kbd>ENTER</kbd> / <kbd>1–4</kbd> Sort Part</div>
+          <div><kbd>H</kbd> Hint Peek</div>
+          <div><kbd>ESC</kbd> Pause</div>
+          <div><strong>Drag / Touch</strong> Slide Jaw Directly</div>
+        </div>
+
+        <div class="panel-footer">
+          <button class="btn btn-primary" id="btnGuidePlay" type="button">▶ Start Diving</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL & 20-PHASE SELECTION OVERLAY -->
+    <section id="screenLevelSelect" class="overlay hidden">
+      <div class="panel panel-xl">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">NAVIGATION CHART</p>
+            <h2>Level &amp; 20-Phase Selection</h2>
+          </div>
+          <div class="header-actions">
+            <button id="btnUnlockAll" class="btn btn-ghost btn-sm" type="button" title="Toggle preview unlock for testing">Unlock Preview</button>
+            <button class="btn btn-ghost btn-sm" data-nav="menu" type="button">← Back</button>
+          </div>
+        </div>
+
+        <div class="act-cards">
+          <button class="act-card" data-start-mode="level1" type="button">
+            <div class="act-tag">LEVEL 1 · P01–P06</div>
+            <h3>Sheltered Cove Training</h3>
+            <p>Peaceful kelp basin, beginner hints, full spec readout, calm → intro friction. <strong>6 phases · ≥70% acc</strong></p>
+            <span class="act-status" id="statusLevel1">UNLOCKED</span>
+          </button>
+
+          <button class="act-card" data-start-mode="level2" type="button">
+            <div class="act-tag tag-moon">LEVEL 2 · P07–P14</div>
+            <h3>Receding Moon-Tide</h3>
+            <p>Twilight cove, alternating High/Zero friction, moving tide eddies, tight tolerances. <strong>8 phases · ≥80% acc</strong></p>
+            <span class="act-status" id="statusLevel2">LOCKED</span>
+          </button>
+
+          <button class="act-card" data-start-mode="act3" type="button">
+            <div class="act-tag tag-abyss">ACT III · P15–P20</div>
+            <h3>Abyssal Sovereign</h3>
+            <p>Bioluminescent deep, dual eddies, 4 sorting bays, razor tolerances, final boss tide. <strong>6 phases · ≥80% acc</strong></p>
+            <span class="act-status" id="statusAct3">LOCKED</span>
+          </button>
+        </div>
+
+        <div class="phase-grid-head">
+          <h3>All 20 Phases</h3>
+          <span class="phase-legend">
+            <span><i class="dot dot-calm"></i> Calm</span>
+            <span><i class="dot dot-high"></i> High-Friction</span>
+            <span><i class="dot dot-zero"></i> Zero-Friction</span>
+            <span><i class="dot dot-alt"></i> Alternating</span>
+            <span>◎ Eddies</span>
+          </span>
+        </div>
+        <div id="phaseGrid" class="phase-grid"></div>
+      </div>
+    </section>
+
+    <!-- STORY SCREENPLAY CUT-IN -->
+    <section id="screenStory" class="overlay hidden">
+      <div class="story-card">
+        <p id="storyAct" class="eyebrow">ACT I · DEPTH 12m</p>
+        <h2 id="storyTitle">Dawn in the Sheltered Cove</h2>
+        <div class="story-rule"></div>
+        <p id="storyLine" class="story-script"></p>
+        <div id="storyMeta" class="story-meta"></div>
+        <button id="btnStoryGo" class="btn btn-primary" type="button">▶ Begin Phase</button>
+      </div>
+    </section>
+
+    <!-- PAUSE MENU OVERLAY -->
+    <section id="screenPause" class="overlay hidden">
+      <div class="panel panel-sm">
+        <p class="eyebrow">TIDE SUSPENDED</p>
+        <h2>Paused</h2>
+        <p id="pausePhaseInfo" class="panel-sub"></p>
+        <div class="stack-actions">
+          <button id="btnResume" class="btn btn-primary" type="button">▶ Resume</button>
+          <button id="btnRestartPause" class="btn btn-secondary" type="button">↺ Restart Phase</button>
+          <button id="btnPauseSound" class="btn btn-secondary" type="button">🔊 Sound: ON</button>
+          <button class="btn btn-ghost" data-nav="levels" type="button">◈ Level Selection</button>
+          <button class="btn btn-ghost" data-nav="menu" type="button">⌂ Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE CLEAR / LEVEL COMPLETE OVERLAY -->
+    <section id="screenClear" class="overlay hidden">
+      <div class="panel panel-sm">
+        <p id="clearEyebrow" class="eyebrow">PHASE COMPLETE</p>
+        <h2 id="clearTitle">Calibration Verified</h2>
+        <div id="clearStars" class="stars-row">★★★</div>
+        <p id="clearStory" class="panel-sub"></p>
+
+        <div class="result-grid">
+          <div class="result-cell"><span>SCORE</span><strong id="clearScore">0</strong></div>
+          <div class="result-cell"><span>ACCURACY</span><strong id="clearAcc">100%</strong></div>
+          <div class="result-cell"><span>CORRECT</span><strong id="clearCorrect">0</strong></div>
+          <div class="result-cell"><span>TIME</span><strong id="clearTime">00:00</strong></div>
+        </div>
+        <p id="clearGate" class="gate-note"></p>
+
+        <div class="stack-actions">
+          <button id="btnNextPhase" class="btn btn-primary" type="button">Next Phase →</button>
+          <button id="btnRetryClear" class="btn btn-secondary" type="button">↺ Replay Phase</button>
+          <button class="btn btn-ghost" data-nav="levels" type="button">◈ Level Selection</button>
+          <button class="btn btn-ghost" data-nav="menu" type="button">⌂ Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME OVER OVERLAY -->
+    <section id="screenGameOver" class="overlay hidden">
+      <div class="panel panel-sm panel-danger">
+        <p id="overReason" class="eyebrow">EXPEDITION FAILED</p>
+        <h2>Game Over</h2>
+        <p id="overSub" class="panel-sub">The receding moon-tide overwhelmed the rig.</p>
+
+        <div class="result-grid">
+          <div class="result-cell"><span>SCORE</span><strong id="overScore">0</strong></div>
+          <div class="result-cell"><span>ACCURACY</span><strong id="overAcc">0%</strong></div>
+          <div class="result-cell"><span>PARTS SORTED</span><strong id="overSorted">0</strong></div>
+          <div class="result-cell"><span>PHASE</span><strong id="overPhase">P01</strong></div>
+        </div>
+
+        <div class="stack-actions">
+          <button id="btnRetryOver" class="btn btn-primary" type="button">↺ Restart Level</button>
+          <button class="btn btn-secondary" data-nav="levels" type="button">◈ Level Selection</button>
+          <button class="btn btn-ghost" data-nav="menu" type="button">⌂ Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL VICTORY OVERLAY -->
+    <section id="screenVictory" class="overlay hidden">
+      <div class="panel panel-victory">
+        <p class="eyebrow">HALCYON COVENANT COMPLETE · ALL 20 PHASES</p>
+        <h2 class="victory-title">MASTER OF THE TIDEPOOLS!</h2>
+        <p class="victory-message">
+          You successfully mastered the Tidepool-Eddy Caliper, measured every part, and conquered the moon-tide currents!
+        </p>
+
+        <div class="stars-row stars-lg">★ ★ ★</div>
+
+        <div class="result-grid">
+          <div class="result-cell"><span>FINAL SCORE</span><strong id="vicScore">0</strong></div>
+          <div class="result-cell"><span>ACCURACY</span><strong id="vicAcc">100%</strong></div>
+          <div class="result-cell"><span>COMPLETED PARTS</span><strong id="vicParts">0</strong></div>
+          <div class="result-cell"><span>TIME TAKEN</span><strong id="vicTime">00:00</strong></div>
+        </div>
+
+        <div class="stack-actions row-actions">
+          <button id="btnPlayAgain" class="btn btn-primary" type="button">▶ Play Again</button>
+          <button class="btn btn-secondary" data-nav="levels" type="button">◈ Phase Map</button>
+          <button class="btn btn-ghost" data-nav="menu" type="button">⌂ Main Menu</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
